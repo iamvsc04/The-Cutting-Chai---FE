@@ -21,6 +21,8 @@ export default function MenuManager() {
     category: "",
     description: "",
   });
+  const [editingItemId, setEditingItemId] = useState(null);
+
   const [deletedItems, setDeletedItems] = useState([]);
   const [deletedCategories, setDeletedCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -48,6 +50,38 @@ export default function MenuManager() {
     }
   };
 
+  const handleSaveMenuItem = async () => {
+    try {
+      const formattedAddons = (newItem.addons || []).map((a) => ({
+        name: a.name.trim(),
+        price: Number(a.price),
+      }));
+
+      const res = await axiosInstance.put(`/menu/${editingItemId}`, {
+        ...newItem,
+        addons: formattedAddons,
+      });
+
+      setMenu((prev) =>
+        prev.map((m) => (m._id === editingItemId ? res.data : m))
+      );
+
+      setEditingItemId(null);
+      setNewItem({
+        name: "",
+        price: "",
+        category: "",
+        description: "",
+        addons: [],
+      });
+      setView("menu");
+      alert("Item updated successfully!");
+    } catch (err) {
+      console.error("Error updating item:", err);
+      alert("Failed to update item");
+    }
+  };
+
   const handleAddCategory = async () => {
     if (!newCategory.name.trim()) return alert("Category name is required");
     try {
@@ -72,6 +106,21 @@ export default function MenuManager() {
       console.error("Error deleting category:", err);
       alert(err.response?.data?.message || "Failed to delete category");
     }
+  };
+
+  const handleEditMenu = (item) => {
+    setNewItem({
+      name: item.name,
+      price: item.price,
+      category: item.category?._id || item.category,
+      description: item.description || "",
+      addons: (item.addons || []).map((a) => ({
+        name: a.name,
+        price: a.price,
+      })),
+    });
+    setEditingItemId(item._id);
+    setView("addItem");
   };
 
   const handleUndoDeleteCategory = async () => {
@@ -350,8 +399,26 @@ export default function MenuManager() {
                     {item.description || (
                       <span className="no-data">No description</span>
                     )}
+                    {item.addons && item.addons.length > 0 && (
+                      <div
+                        style={{
+                          marginTop: 6,
+                          fontSize: 12,
+                          color: "#374151",
+                        }}
+                      >
+                        Add-ons: {item.addons.map((a) => a.name).join(", ")}
+                      </div>
+                    )}
                   </td>
                   <td className="action-col">
+                    <button
+                      className="btn btn-secondary"
+                      onClick={() => handleEditMenu(item)}
+                      style={{ marginRight: 8 }}
+                    >
+                      ✏️ Edit
+                    </button>
                     <button
                       className="btn btn-danger-small"
                       onClick={() => handleDeleteMenu(item._id)}
@@ -501,9 +568,12 @@ export default function MenuManager() {
         </button>
       </div>
 
-      <button className="btn btn-primary btn-large" onClick={handleAddMenuItem}>
+      <button
+        className="btn btn-primary btn-large"
+        onClick={editingItemId ? handleSaveMenuItem : handleAddMenuItem}
+      >
         <Plus size={20} />
-        <span>Add Item to Menu</span>
+        <span>{editingItemId ? "Update Item" : "Add Item to Menu"}</span>
       </button>
     </div>
   );

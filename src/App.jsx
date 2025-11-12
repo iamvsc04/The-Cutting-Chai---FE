@@ -1,6 +1,7 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+// src/App.jsx
+import { HashRouter as Router, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext.jsx";
-import { BillerProvider } from "./context/BillerContext.jsx"; // ✅ import added
+import { BillerProvider } from "./context/BillerContext.jsx";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/Admin/AdminDashboard";
 import BillerDashboard from "./pages/Biller/BillerDashboard";
@@ -24,7 +25,6 @@ function App() {
             }
           />
 
-          {/* ✅ Wrap biller dashboard with BillerProvider */}
           <Route
             path="/biller"
             element={
